@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "BetterOS.Gui (Desktop)": {
+      "commandName": "Project",
+      "compatibleTargetFramework": "desktop"
+    }
+  }
+}

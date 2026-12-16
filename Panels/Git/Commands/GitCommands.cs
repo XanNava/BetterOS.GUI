@@ -1,8 +1,8 @@
 using System.Text.Json;
 
-using Alexander.Panels.Commands;
+using BetterOS.Panels.Commands;
 
-namespace Alexander.Panel.Git;
+namespace BetterOS.Panel.Git;
 
 /// <include file="Docs/Git.xml" path="docs/member[@name='GitCommands']/*" />
 public sealed class GitCommands : PanelCommandApp {

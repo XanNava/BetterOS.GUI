@@ -1,0 +1,6 @@
+**/bin/
+**/obj/
+**/.vs/
+**/*.user
+BetterOS.ProxyServer/tests/
+BetterOS.ProxyServer/deploy/

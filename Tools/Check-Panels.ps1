@@ -1,6 +1,6 @@
 # Do the hot projects compile? (the panels, and the tab bar) - without touching the GUI's own build.
 #
-# The running GUI rebuilds Alexander.Gui.Panels every time a panel file is saved, and Alexander.Gui.Chrome (the
+# The running GUI rebuilds BetterOS.Gui.Panels every time a panel file is saved, and BetterOS.Gui.Chrome (the
 # tab bar) every time one of its files is saved, each into the project's own obj\ folder. A second build of the
 # same project there (a plain `dotnet build`, even with another OutDir) fights it for
 # obj\Debug\...\<project>.dll: whichever is second fails with CS2012 "Cannot open ... for writing", and the
@@ -10,7 +10,7 @@
 #
 #   .\Tools\Check-Panels.ps1                # prints the errors (and how many warnings), exit code 1 on error
 param(
-	[string]$Scratch = (Join-Path $env:TEMP 'alexander-panels-check')
+	[string]$Scratch = (Join-Path $env:TEMP 'betteros-panels-check')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -18,7 +18,7 @@ $gui = Split-Path -Parent $PSScriptRoot
 $mirror = Join-Path $Scratch 'GUI'
 New-Item -ItemType Directory -Force $mirror | Out-Null
 
-foreach ($folder in 'Alexander.Gui.Panels', 'Alexander.Gui.Chrome', 'Alexander.Gui.Abstractions') {
+foreach ($folder in 'BetterOS.Gui.Panels', 'BetterOS.Gui.Chrome', 'BetterOS.Gui.Abstractions') {
 	# /MIR keeps the copy equal to the source (deleted files go too); obj and bin are never copied.
 	robocopy (Join-Path $gui $folder) (Join-Path $mirror $folder) /MIR /XD obj bin /NFL /NDL /NJH /NJS /NP | Out-Null
 
@@ -35,7 +35,7 @@ foreach ($file in 'Directory.Build.props', 'global.json') {
 
 $failed = $false
 
-foreach ($name in 'Alexander.Gui.Panels', 'Alexander.Gui.Chrome') {
+foreach ($name in 'BetterOS.Gui.Panels', 'BetterOS.Gui.Chrome') {
 	$output = & dotnet build (Join-Path $mirror "$name\$name.csproj") -m:1 -nodeReuse:false -v:q 2>&1
 	$errors = $output | Where-Object { $_ -match ': error ' } | ForEach-Object { $_.ToString().Replace($mirror, $gui) } | Select-Object -Unique
 	$warnings = ($output | Where-Object { $_ -match ': warning ' } | Select-Object -Unique | Measure-Object).Count

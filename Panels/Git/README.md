@@ -5,8 +5,8 @@ to copy (see `Panels\README.md`). It reads the `.git` folder itself, so no git p
 
 | Part | Project | What it is |
 |---|---|---|
-| `Commands\` | `Alexander.Panel.Git` (exe, net10.0) | the commands `repo` and `show`; `GitRepo.cs` is the logic |
-| `Gui\` | `Alexander.Panel.Git.Gui` (library, net10.0-desktop) | the panel `git` ("Git repo", an Application tab) |
+| `Commands\` | `BetterOS.Panel.Git` (exe, net10.0) | the commands `repo` and `show`; `GitRepo.cs` is the logic |
+| `Gui\` | `BetterOS.Panel.Git.Gui` (library, net10.0-desktop) | the panel `git` ("Git repo", an Application tab) |
 
 ## Commands
 
@@ -24,15 +24,15 @@ git - Finds which git repository a folder is in.
 `repo`, in plain text and as JSON:
 
 ```
-Repo: Alexander.GUI
-Root: C:\work\Alexander.GUI
+Repo: BetterOS.GUI
+Root: C:\work\BetterOS.GUI
 Branch: main
 Commit: 0cd6501d
-Remote: https://example.com/you/Alexander.GUI.git
+Remote: https://example.com/you/BetterOS.GUI.git
 ```
 
 ```json
-{"name":"Alexander.GUI","root":"C:\\work\\Alexander.GUI","branch":"main","remote":"https://example.com/you/Alexander.GUI.git","commit":"0cd6501d"}
+{"name":"BetterOS.GUI","root":"C:\\work\\BetterOS.GUI","branch":"main","remote":"https://example.com/you/BetterOS.GUI.git","commit":"0cd6501d"}
 ```
 
 Results and exit codes (from a real run of the built exe):
@@ -46,7 +46,7 @@ Results and exit codes (from a real run of the built exe):
 | `nope` | 2 | `Unknown command 'nope'. Try 'help'.` |
 | `show --path=C:\x` (exe alone) | 3 | `The panel's window isn't open here, so there is nothing to show it in.` |
 
-The built exe is `Commands\bin\Debug\net10.0\Alexander.Panel.Git.exe` (the GUI builds it). `help`, `help <command>` and
+The built exe is `Commands\bin\Debug\net10.0\BetterOS.Panel.Git.exe` (the GUI builds it). `help`, `help <command>` and
 `--version` work too.
 
 ### How the repository is read (`GitRepo.Find`)
@@ -81,10 +81,10 @@ How it works, in order:
 4. `show --path` arrives as `OnGuiCommandAsync("show", {path})`: it pins that folder until another is picked in Folders.
    Any other command goes to the base class, which throws "doesn't handle".
 
-What you see in the panel's output pane for each ask (or in `%AppData%\Alexander\panels\logs\git.jsonl`):
+What you see in the panel's output pane for each ask (or in `%AppData%\BetterOS\panels\logs\git.jsonl`):
 
 ```
-04:00:13  git repo --path=C:\work\Alexander.GUI --json  -> ok  (3 ms)
+04:00:13  git repo --path=C:\work\BetterOS.GUI --json  -> ok  (3 ms)
 ```
 
 ## Changing it

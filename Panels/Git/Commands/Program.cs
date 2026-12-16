@@ -1,4 +1,4 @@
-using Alexander.Panel.Git;
-using Alexander.Panels.Commands;
+using BetterOS.Panel.Git;
+using BetterOS.Panels.Commands;
 
 return await PanelCommandProgram.RunAsync(new GitCommands(), args);

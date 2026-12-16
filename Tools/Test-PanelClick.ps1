@@ -1,23 +1,23 @@
 <#
 .SYNOPSIS
-  Clicks a row in the running Alexander GUI's Folders (Storage) tree with the real mouse and
+  Clicks a row in the running BetterOS GUI's Folders (Storage) tree with the real mouse and
   checks what the panel did, from the panel's own live events (PanelTrace).
 
 .DESCRIPTION
-  This TAKES OVER THE MOUSE for about two seconds: it brings Alexander to the front, moves the
+  This TAKES OVER THE MOUSE for about two seconds: it brings BetterOS to the front, moves the
   cursor onto the row, clicks (once, or twice with -Double) and puts the cursor back. Don't touch
   the mouse while it runs - moving it during the countdown cancels the test.
 
-  How: it writes %AppData%\Alexander\Gui\panel-trace-on (turns the panel's tracing on), asks the
+  How: it writes %AppData%\BetterOS\Gui\panel-trace-on (turns the panel's tracing on), asks the
   panel for where its rows are (panel-trace-request -> panel-trace-rows.json), clicks the chosen
   row, asks again, and reads panel-trace.log. The tracing is switched off again at the end.
 
   Result: PASS when a single click on a collapsed folder opened it. FAIL prints the events the
   panel saw (pointer, tapped, item invoked, expanding) so you can see where it stopped.
 
-  Screen capture: with -Capture, a picture of the Alexander window before and after goes to
-  %TEMP%\Alexander\panel-test - but only if Settings > "Let Alexander be captured" is on:
-  Alexander keeps all its windows out of screenshots otherwise (CaptureGuard), and this script
+  Screen capture: with -Capture, a picture of the BetterOS window before and after goes to
+  %TEMP%\BetterOS\panel-test - but only if Settings > "Let BetterOS be captured" is on:
+  BetterOS keeps all its windows out of screenshots otherwise (CaptureGuard), and this script
   doesn't change that setting.
 
 .EXAMPLE
@@ -31,24 +31,24 @@ param(
 	[int]$ClickX = 110,        # where in the row, in DIPs from its left edge (past the arrow and the icon)
 	[int]$Countdown = 3,       # seconds to get your hand off the mouse
 	[switch]$DryRun,           # only say where it would click
-	[switch]$Capture           # pictures before and after (needs "Let Alexander be captured")
+	[switch]$Capture           # pictures before and after (needs "Let BetterOS be captured")
 )
 
 $ErrorActionPreference = 'Stop'
 
-$gui = Join-Path $env:APPDATA 'Alexander\Gui'
+$gui = Join-Path $env:APPDATA 'BetterOS\Gui'
 $onFile = Join-Path $gui 'panel-trace-on'
 $request = Join-Path $gui 'panel-trace-request'
 $rowsFile = Join-Path $gui 'panel-trace-rows.json'
 $logFile = Join-Path $gui 'panel-trace.log'
-$out = Join-Path $env:TEMP 'Alexander\panel-test'
+$out = Join-Path $env:TEMP 'BetterOS\panel-test'
 New-Item -ItemType Directory -Force $out | Out-Null
 
 Add-Type -ReferencedAssemblies System.Drawing @'
 using System;
 using System.Runtime.InteropServices;
 
-public static class AlexanderTestWin {
+public static class BetterOSTestWin {
 	[StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
 	[StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
 
@@ -65,18 +65,18 @@ public static class AlexanderTestWin {
 Add-Type -AssemblyName System.Drawing
 
 # Real pixels, not the virtualized ones a non-DPI-aware process gets.
-[void][AlexanderTestWin]::SetProcessDPIAware()
+[void][BetterOSTestWin]::SetProcessDPIAware()
 
 function Get-Cursor {
-	$p = New-Object AlexanderTestWin+POINT
-	[void][AlexanderTestWin]::GetCursorPos([ref]$p)
+	$p = New-Object BetterOSTestWin+POINT
+	[void][BetterOSTestWin]::GetCursorPos([ref]$p)
 	$p
 }
 
 function Click-Once {
-	[AlexanderTestWin]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)   # left down
+	[BetterOSTestWin]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)   # left down
 	Start-Sleep -Milliseconds 40
-	[AlexanderTestWin]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)   # left up
+	[BetterOSTestWin]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)   # left up
 }
 
 function Get-Rows {
@@ -93,10 +93,10 @@ function Get-Rows {
 }
 
 function Save-Window([IntPtr]$hwnd, [string]$name) {
-	$rect = New-Object AlexanderTestWin+RECT
-	[void][AlexanderTestWin]::GetClientRect($hwnd, [ref]$rect)
-	$origin = New-Object AlexanderTestWin+POINT
-	[void][AlexanderTestWin]::ClientToScreen($hwnd, [ref]$origin)
+	$rect = New-Object BetterOSTestWin+RECT
+	[void][BetterOSTestWin]::GetClientRect($hwnd, [ref]$rect)
+	$origin = New-Object BetterOSTestWin+POINT
+	[void][BetterOSTestWin]::ClientToScreen($hwnd, [ref]$origin)
 	$bitmap = New-Object System.Drawing.Bitmap $rect.Right, $rect.Bottom
 	$graphics = [System.Drawing.Graphics]::FromImage($bitmap)
 	$graphics.CopyFromScreen($origin.X, $origin.Y, 0, 0, $bitmap.Size)
@@ -107,8 +107,8 @@ function Save-Window([IntPtr]$hwnd, [string]$name) {
 	$path
 }
 
-$process = Get-Process -Name 'Alexander.Gui' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
-if (-not $process) { throw "Alexander.Gui isn't running (no window found)." }
+$process = Get-Process -Name 'BetterOS.Gui' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+if (-not $process) { throw "BetterOS.Gui isn't running (no window found)." }
 $hwnd = $process.MainWindowHandle
 
 $captureAllowed = $false
@@ -118,7 +118,7 @@ try {
 } catch { }
 
 if ($Capture -and -not $captureAllowed) {
-	Write-Host "Capture skipped: Alexander keeps itself out of screenshots (Settings > Let Alexander be captured is off). The event check still runs." -ForegroundColor Yellow
+	Write-Host "Capture skipped: BetterOS keeps itself out of screenshots (Settings > Let BetterOS be captured is off). The event check still runs." -ForegroundColor Yellow
 	$Capture = $false
 }
 
@@ -128,8 +128,8 @@ try {
 	Set-Content $onFile 'on' -Encoding ASCII
 	Remove-Item $logFile -ErrorAction SilentlyContinue
 
-	[void][AlexanderTestWin]::ShowWindow($hwnd, 9)   # restore if minimized
-	[void][AlexanderTestWin]::SetForegroundWindow($hwnd)
+	[void][BetterOSTestWin]::ShowWindow($hwnd, 9)   # restore if minimized
+	[void][BetterOSTestWin]::SetForegroundWindow($hwnd)
 	Start-Sleep -Milliseconds 400
 
 	$before = Get-Rows
@@ -149,8 +149,8 @@ try {
 	$dipX = $target.x + $x
 	$dipY = $target.y + $target.h / 2
 
-	$origin = New-Object AlexanderTestWin+POINT
-	[void][AlexanderTestWin]::ClientToScreen($hwnd, [ref]$origin)
+	$origin = New-Object BetterOSTestWin+POINT
+	[void][BetterOSTestWin]::ClientToScreen($hwnd, [ref]$origin)
 	$screenX = [int]($origin.X + $dipX * $before.scale)
 	$screenY = [int]($origin.Y + $dipY * $before.scale)
 	Write-Host ("Click at window ({0:0},{1:0}) DIPs = screen ({2},{3})" -f $dipX, $dipY, $screenX, $screenY)
@@ -167,11 +167,11 @@ try {
 	}
 
 	$saved = Get-Cursor
-	[void][AlexanderTestWin]::SetForegroundWindow($hwnd)
+	[void][BetterOSTestWin]::SetForegroundWindow($hwnd)
 	Start-Sleep -Milliseconds 300
 	if ($Capture) { Write-Host ('Picture: ' + (Save-Window $hwnd 'before.png')) }
 
-	[void][AlexanderTestWin]::SetCursorPos($screenX, $screenY)
+	[void][BetterOSTestWin]::SetCursorPos($screenX, $screenY)
 	Start-Sleep -Milliseconds 200
 	Click-Once
 	if ($Double) { Start-Sleep -Milliseconds 90; Click-Once }
@@ -208,6 +208,6 @@ try {
 	}
 }
 finally {
-	if ($saved) { [void][AlexanderTestWin]::SetCursorPos($saved.X, $saved.Y) }
+	if ($saved) { [void][BetterOSTestWin]::SetCursorPos($saved.X, $saved.Y) }
 	Remove-Item $onFile, $request -ErrorAction SilentlyContinue
 }

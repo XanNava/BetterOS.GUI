@@ -1,5 +1,5 @@
-# The PC's side of the phone app: asks the running Alexander GUI's phone gateway to do things, the way the Link's
-# key tool does - a line in %AppData%\Alexander\Gui\phone-request, the answer in phone-status.txt.
+# The PC's side of the phone app: asks the running BetterOS GUI's phone gateway to do things, the way the Link's
+# key tool does - a line in %AppData%\BetterOS\Gui\phone-request, the answer in phone-status.txt.
 #
 #   .\Tools\Phone.ps1 status
 #   .\Tools\Phone.ps1 serve                       prints the one tailscale command that makes the app reachable from the phone
@@ -26,13 +26,13 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$gui = Join-Path $env:APPDATA 'Alexander\Gui'
+$gui = Join-Path $env:APPDATA 'BetterOS\Gui'
 $phone = Join-Path $gui 'phone'
 $labelPattern = '^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$'
 
 function Send-PhoneRequest([string]$Text) {
 	if (-not (Test-Path $gui)) {
-		throw "$gui doesn't exist: has the Alexander GUI ever run on this PC?"
+		throw "$gui doesn't exist: has the BetterOS GUI ever run on this PC?"
 	}
 
 	$request = Join-Path $gui 'phone-request'

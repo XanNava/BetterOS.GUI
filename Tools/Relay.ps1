@@ -1,16 +1,16 @@
-# The PC side of the cloud relay, from a terminal (the Relay panel in Alexander does the same with buttons).
+# The PC side of the cloud relay, from a terminal (the Relay panel in BetterOS does the same with buttons).
 #
-#   .\Tools\Relay.ps1 status               how the relay stands (what Alexander's agent last wrote)
+#   .\Tools\Relay.ps1 status               how the relay stands (what BetterOS's agent last wrote)
 #   .\Tools\Relay.ps1 pair                 puts the phone's pairing code on the clipboard (add -Show to print it: it holds keys)
 #   .\Tools\Relay.ps1 widget               puts the home-screen widget's code on the clipboard (read-only keys, no signing secret; -Show prints it)
-#   .\Tools\Relay.ps1 enable | disable     the whole relay on or off (Alexander notices within seconds)
+#   .\Tools\Relay.ps1 enable | disable     the whole relay on or off (BetterOS notices within seconds)
 #   .\Tools\Relay.ps1 enable -Target NAME  one server on or off
 #   .\Tools\Relay.ps1 revoke KEYID         a phone key stops working on every server (the id is in targets.json / the panel)
 #   .\Tools\Relay.ps1 log [-Lines 60]      what the agent did lately
 #   .\Tools\Relay.ps1 newsecret            a new signing secret: every paired phone must be paired again
 #
-# Everything lives in %AppData%\Alexander\Gui\relay (targets.json, sign.bin, agent.log, status.json, inbox\). The keys in there are
-# protected for this Windows user. Nothing here talks to a cloud; the agent inside Alexander does.
+# Everything lives in %AppData%\BetterOS\Gui\relay (targets.json, sign.bin, agent.log, status.json, inbox\). The keys in there are
+# protected for this Windows user. Nothing here talks to a cloud; the agent inside BetterOS does.
 [CmdletBinding()]
 param(
 	[Parameter(Position = 0)][ValidateSet('status', 'pair', 'widget', 'enable', 'disable', 'revoke', 'log', 'newsecret')][string]$Command = 'status',
@@ -21,7 +21,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'Alexander.ProxyServer\deploy\Common.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'BetterOS.ProxyServer\deploy\Common.ps1')
 
 $folder = Get-RelayFolder
 $configPath = Join-Path $folder 'targets.json'
@@ -41,7 +41,7 @@ switch ($Command) {
 		$file = Join-Path $folder 'status.json'
 
 		if (-not (Test-Path $file)) {
-			Write-Host 'No status yet: Alexander has not run the relay agent (is the GUI open, and the panels loaded?).'
+			Write-Host 'No status yet: BetterOS has not run the relay agent (is the GUI open, and the panels loaded?).'
 			return
 		}
 
@@ -49,7 +49,7 @@ switch ($Command) {
 		$status = Get-Content $file -Raw | ConvertFrom-Json
 
 		if ($age -gt 60) {
-			Write-Host ("The status is {0:N0} s old: Alexander (the GUI) is probably not running." -f $age) -ForegroundColor Yellow
+			Write-Host ("The status is {0:N0} s old: BetterOS (the GUI) is probably not running." -f $age) -ForegroundColor Yellow
 		}
 
 		Write-Host ("Relay: {0}{1}" -f $(if ($status.enabled) { 'ON' } else { 'off' }), $(if ($status.active) { ", working through $($status.active)" } else { '' }))
@@ -72,7 +72,7 @@ switch ($Command) {
 		$signFile = Join-Path $folder 'sign.bin'
 
 		if (-not (Test-Path $signFile)) {
-			throw 'No signing secret yet: it is made when the first server is added (run a Deploy script, or open Alexander with a server in the Relay panel).'
+			throw 'No signing secret yet: it is made when the first server is added (run a Deploy script, or open BetterOS with a server in the Relay panel).'
 		}
 
 		$targets = foreach ($t in @($config.targets) | Where-Object { $_.enabled -and $_.phoneKey }) {
@@ -101,7 +101,7 @@ switch ($Command) {
 		})
 
 		if ($targets.Count -eq 0) {
-			throw 'No enabled server has a widget key yet. Deploy it again (Deploy-Aws.ps1 -Go -Update) and let Alexander pick the key up; a server deployed fresh already has one.'
+			throw 'No enabled server has a widget key yet. Deploy it again (Deploy-Aws.ps1 -Go -Update) and let BetterOS pick the key up; a server deployed fresh already has one.'
 		}
 
 		$code = 'alxw1.' + (ConvertTo-Base64Url ([Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject ([ordered]@{ v = 1; targets = $targets }) -Depth 5 -Compress))))
@@ -129,7 +129,7 @@ switch ($Command) {
 		}
 
 		Save-Config $config
-		Write-Host ("{0} {1}. Alexander notices within a few seconds." -f $(if ($Target) { $Target } else { 'The relay' }), $(if ($on) { 'is on' } else { 'is off' }))
+		Write-Host ("{0} {1}. BetterOS notices within a few seconds." -f $(if ($Target) { $Target } else { 'The relay' }), $(if ($on) { 'is on' } else { 'is off' }))
 	}
 
 	'revoke' {
@@ -152,6 +152,6 @@ switch ($Command) {
 		$secret = ConvertTo-Base64Url (New-RandomBytes 32)
 		New-Item -ItemType Directory -Force $folder | Out-Null
 		Set-Content -Path (Join-Path $folder 'sign.bin') -Value (Protect-ForCurrentUser $secret) -Encoding ascii
-		Write-Host 'A new signing secret was made. Restart Alexander (or use "New signing secret" in the Relay panel, which does it live) so the agent uses it, then pair the phone again.' -ForegroundColor Yellow
+		Write-Host 'A new signing secret was made. Restart BetterOS (or use "New signing secret" in the Relay panel, which does it live) so the agent uses it, then pair the phone again.' -ForegroundColor Yellow
 	}
 }

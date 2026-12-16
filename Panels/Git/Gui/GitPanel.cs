@@ -1,10 +1,10 @@
 using System.Text.Json;
 
-using Alexander.Gui.Panels;
+using BetterOS.Gui.Panels;
 
 using Microsoft.UI.Xaml.Controls;
 
-namespace Alexander.Panel.Git.Gui;
+namespace BetterOS.Panel.Git.Gui;
 
 /// <include file="Docs/Git.Gui.xml" path="docs/member[@name='GitPanel']/*" />
 [Panel("git", "Git repo", Xaml = "GitPanel.xaml", Icon = 0xE943, Group = PanelGroup.Application)]

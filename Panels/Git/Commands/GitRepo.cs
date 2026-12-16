@@ -1,4 +1,4 @@
-namespace Alexander.Panel.Git;
+namespace BetterOS.Panel.Git;
 
 /// <include file="Docs/Git.xml" path="docs/member[@name='GitRepo']/*" />
 public sealed record GitRepo(string Name, string Root, string? Branch, string? Remote, string? Commit = null) {

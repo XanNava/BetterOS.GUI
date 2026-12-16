@@ -5,8 +5,8 @@ load it.
 
 | | |
 |---|---|
-| Project | `Alexander.Panels.Commands.Tests\Alexander.Panels.Commands.Tests.csproj` (net10.0, exe) |
-| References | `Alexander.Panels.Commands` and the Git package's Commands project (`Alexander.Panel.Git`) |
+| Project | `BetterOS.Panels.Commands.Tests\BetterOS.Panels.Commands.Tests.csproj` (net10.0, exe) |
+| References | `BetterOS.Panels.Commands` and the Git package's Commands project (`BetterOS.Panel.Git`) |
 | Style | no test framework: one console program, `Check(name, condition)` counting passes and failures |
 | Exit code | 0 when nothing failed, 1 otherwise; the last line is `N passed, M failed.` |
 
@@ -27,7 +27,7 @@ load it.
 | `LogTailing` | following another process's log lines |
 | `Building`, `LoadingCommandApps` | building a part and loading its command app into its own context |
 | `ServiceLayerFace` | the app as an `IServiceCommandLayer` (origin terminal) |
-| `ExeMode` | running the built Git exe: help, `--version`, exit codes. Skipped, with a note, when no path to `Alexander.Panel.Git.dll` is given |
+| `ExeMode` | running the built Git exe: help, `--version`, exit codes. Skipped, with a note, when no path to `BetterOS.Panel.Git.dll` is given |
 
 ## Running it
 

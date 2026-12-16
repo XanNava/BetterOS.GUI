@@ -1,6 +1,6 @@
-# Keeps the git branch "running_Alexander" equal to the files of the running Alexander, and pushes it.
+# Keeps the git branch "running_BetterOS" equal to the files of the running BetterOS, and pushes it.
 #
-# What it does, for each repository (Alexander.GUI and Alexander, the Core / Shell / Services):
+# What it does, for each repository (BetterOS.GUI and BetterOS, the Core / Shell / Services):
 #   * looks at the working tree every few seconds; when it has changed and been quiet for a moment (you
 #     stopped saving) it takes a SNAPSHOT of the files and commits it to the branch, then pushes the branch;
 #   * never touches what you have checked out: no branch switch, no staging, no change to any file. The
@@ -21,10 +21,10 @@
 #   .\Tools\Sync-RunningBranch.ps1 -Stop           stop a running watcher
 #   .\Tools\Sync-RunningBranch.ps1 -Status         is it running, and how the last snapshot of each repository went
 #
-# The log and status are in %LocalAppData%\Alexander\running-branch (sync.log, status.json).
+# The log and status are in %LocalAppData%\BetterOS\running-branch (sync.log, status.json).
 param(
 	[string[]]$Repo,
-	[string]$Branch = 'running_Alexander',
+	[string]$Branch = 'running_BetterOS',
 	[string]$Remote = 'origin',
 	[switch]$Once,
 	[switch]$NoPush,
@@ -36,14 +36,14 @@ param(
 	[int]$QuietSeconds = 15,
 	[int]$MaxWaitSeconds = 120,
 	[int]$MinPushGapSeconds = 30,
-	[string]$LogFolder = (Join-Path $env:LOCALAPPDATA 'Alexander\running-branch')
+	[string]$LogFolder = (Join-Path $env:LOCALAPPDATA 'BetterOS\running-branch')
 )
 
 $ErrorActionPreference = 'Stop'
 $gui = Split-Path -Parent $PSScriptRoot
 
 if (-not $Repo) {
-	$Repo = @($gui, (Join-Path (Split-Path -Parent $gui) 'Alexander'))
+	$Repo = @($gui, (Join-Path (Split-Path -Parent $gui) 'BetterOS'))
 }
 
 $SkipDirs = @('.git', '.vs', 'bin', 'obj', 'node_modules', '.idea', 'packages', 'TestResults')
@@ -86,7 +86,7 @@ function Get-Watchers {
 		Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -match 'Sync-RunningBranch\.ps1' -and $_.CommandLine -notmatch '-(Once|Status|Stop|Install|Uninstall)\b' }
 }
 
-$shortcut = Join-Path ([Environment]::GetFolderPath('Startup')) 'Alexander running_Alexander sync.lnk'
+$shortcut = Join-Path ([Environment]::GetFolderPath('Startup')) 'BetterOS running_BetterOS sync.lnk'
 
 if ($Status) {
 	$running = @(Get-Watchers)
@@ -121,7 +121,7 @@ if ($Install) {
 	$link.Arguments = $arguments
 	$link.WorkingDirectory = $PSScriptRoot
 	$link.WindowStyle = 7
-	$link.Description = "Keeps the git branch $Branch equal to the running Alexander and pushes it"
+	$link.Description = "Keeps the git branch $Branch equal to the running BetterOS and pushes it"
 	$link.Save()
 	Write-Host "will start with Windows: $shortcut"
 
@@ -427,7 +427,7 @@ function Send-Branch([string]$repo) {
 
 # --- running -----------------------------------------------------------------------------------------------------
 
-$mutex = New-Object Threading.Mutex($false, 'Local\AlexanderRunningBranchSync')
+$mutex = New-Object Threading.Mutex($false, 'Local\BetterOSRunningBranchSync')
 
 if (-not $mutex.WaitOne(0)) {
 	Write-Host 'Another Sync-RunningBranch is running; it picks changes up by itself.'

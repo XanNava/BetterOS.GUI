@@ -1,36 +1,36 @@
 <Project>
 
   <!--
-    Where the main Alexander solution lives, relative to this one. This is
+    Where the main BetterOS solution lives, relative to this one. This is
     the only place the two solutions are tied together; change the paths
-    here (or pass /p:AlexanderRoot=... on the command line) to match your
+    here (or pass /p:BetterOSRoot=... on the command line) to match your
     layout. Defaults assume the two solution folders sit side by side:
 
-      <somewhere>/Alexander/      (Contracts, Graphics, Hosting, Core, Shell, ...)
-      <somewhere>/AlexanderGui/   (this solution)
+      <somewhere>/BetterOS/      (Contracts, Graphics, Hosting, Core, Shell, ...)
+      <somewhere>/BetterOSGui/   (this solution)
   -->
   <PropertyGroup>
-    <AlexanderRoot Condition="'$(AlexanderRoot)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../Alexander'))</AlexanderRoot>
+    <BetterOSRoot Condition="'$(BetterOSRoot)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../BetterOS'))</BetterOSRoot>
 
     <!--
       The Shell the GUI launches (one process per command window, with
       host). A .csproj runs through "dotnet run"; pointing Settings at the
-      built Shell (Alexander.Shell.exe on Windows, the Alexander.Shell
+      built Shell (BetterOS.Shell.exe on Windows, the BetterOS.Shell
       apphost or its .dll elsewhere) starts much faster.
     -->
-    <AlexanderShellProject Condition="'$(AlexanderShellProject)' == ''">$(AlexanderRoot)/Platform/Shell/Alexander.Shell.csproj</AlexanderShellProject>
+    <BetterOSShellProject Condition="'$(BetterOSShellProject)' == ''">$(BetterOSRoot)/Platform/Shell/BetterOS.Shell.csproj</BetterOSShellProject>
 
     <!--
       The hot-loaded panels (visuals + logic) the GUI watches and rebuilds
       while it runs. Lives in this solution.
     -->
-    <AlexanderPanelsProject Condition="'$(AlexanderPanelsProject)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)Alexander.Gui.Panels/Alexander.Gui.Panels.csproj'))</AlexanderPanelsProject>
+    <BetterOSPanelsProject Condition="'$(BetterOSPanelsProject)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)BetterOS.Gui.Panels/BetterOS.Gui.Panels.csproj'))</BetterOSPanelsProject>
 
     <!--
       The hot-loaded tab bar (the strip of tabs, the group bar, the list of tabs) the GUI watches and
       rebuilds while it runs. Lives in this solution.
     -->
-    <AlexanderChromeProject Condition="'$(AlexanderChromeProject)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)Alexander.Gui.Chrome/Alexander.Gui.Chrome.csproj'))</AlexanderChromeProject>
+    <BetterOSChromeProject Condition="'$(BetterOSChromeProject)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)BetterOS.Gui.Chrome/BetterOS.Gui.Chrome.csproj'))</BetterOSChromeProject>
   </PropertyGroup>
 
 </Project>

@@ -9,13 +9,13 @@ Panels\
   Git\                            one package
     README.md                     its own notes
     Commands\                     the command package: an exe
-      Alexander.Panel.Git.csproj    net10.0, references Alexander.Panels.Commands
+      BetterOS.Panel.Git.csproj    net10.0, references BetterOS.Panels.Commands
       Program.cs                    one line: PanelCommandProgram.RunAsync(new GitCommands(), args)
       GitCommands.cs                the commands (a PanelCommandApp)
       GitRepo.cs                    the logic they use
       Docs\Git.xml                  XML descriptions of the classes
-    Gui\                          the GUI package: what is shown inside Alexander
-      Alexander.Panel.Git.Gui.csproj  net10.0-desktop, references Alexander.Gui.Abstractions
+    Gui\                          the GUI package: what is shown inside BetterOS
+      BetterOS.Panel.Git.Gui.csproj  net10.0-desktop, references BetterOS.Gui.Abstractions
       GitPanel.cs                   the [Panel] logic (a PanelLogic)
       GitPanel.xaml                 the visuals; read from disk at run time, not compiled
       Docs\Git.Gui.xml
@@ -24,7 +24,7 @@ Panels\
 
 The two parts are **separate projects that build, load and reload separately**. They share no compile-time type: the
 view calls `Host.Commands.RunAsync([...])` and reads back text or JSON. The framework they are built on is
-`Alexander.Panels.Commands` (see its README); where packages sit among the other projects is in `LAYERS.md`.
+`BetterOS.Panels.Commands` (see its README); where packages sit among the other projects is in `LAYERS.md`.
 
 ## What the GUI does with a package
 
@@ -35,10 +35,10 @@ view calls `Host.Commands.RunAsync([...])` and reads back text or JSON. The fram
 | save a `.xaml` in a package | that panel's visuals reload in 150 ms; nothing builds |
 | break the build | the last good version keeps running; the panel's status line shows the compiler errors |
 | change the panel interface or the framework | the packages can't build against it until the GUI is rebuilt and restarted (the panel says so); View > Panels > Rebuild and restart GUI |
-| run a command (from the panel, an exe or a script) | one line is appended to `%AppData%\Alexander\panels\logs\<name>.jsonl`; the panel's **output pane** shows it |
+| run a command (from the panel, an exe or a script) | one line is appended to `%AppData%\BetterOS\panels\logs\<name>.jsonl`; the panel's **output pane** shows it |
 | View > Panels > Rebuild panels | rebuilds the panels project and then every part of every package, whether or not it changed |
 
-A package's panel wins over a panel of the same `[Panel]` id in `Alexander.Gui.Panels`, so a panel can move over without
+A package's panel wins over a panel of the same `[Panel]` id in `BetterOS.Gui.Panels`, so a panel can move over without
 a gap: build the package, check it, then delete the old one.
 
 ## Running a package from a terminal
@@ -46,9 +46,9 @@ a gap: build the package, check it, then delete the old one.
 Its exe is built by the GUI into `Panels\<Name>\Commands\bin\Debug\net10.0\`:
 
 ```powershell
-.\Alexander.Panel.Git.exe                       # lists the commands
-.\Alexander.Panel.Git.exe help repo             # one command's flags
-.\Alexander.Panel.Git.exe repo --path=C:\work --json
+.\BetterOS.Panel.Git.exe                       # lists the commands
+.\BetterOS.Panel.Git.exe help repo             # one command's flags
+.\BetterOS.Panel.Git.exe repo --path=C:\work --json
 ```
 
 Exit code 0 is ok, 1 failed, 2 rejected (a wrong call), 3 not delivered (a panel-only command with no panel window to
@@ -56,14 +56,14 @@ send it to). The result is also in the log, with who asked (`exe`, `gui`, `termi
 
 ## Writing a new package
 
-1. **Copy `Git`** to `Panels\<Name>` and rename: the folder, the two project files (`Alexander.Panel.<Name>.csproj`
-   and `Alexander.Panel.<Name>.Gui.csproj`), their `RootNamespace` and `AssemblyName`, and the namespaces.
+1. **Copy `Git`** to `Panels\<Name>` and rename: the folder, the two project files (`BetterOS.Panel.<Name>.csproj`
+   and `BetterOS.Panel.<Name>.Gui.csproj`), their `RootNamespace` and `AssemblyName`, and the namespaces.
 2. **Commands**: derive `PanelCommandApp`. `Name` is the log file's name and **should equal the `[Panel]` id of the
    package's main panel**: that is how a panel-only command finds the open window. Declare each command in `Define`
    with `Run` (the package does the work) or `Gui` (it only changes what the panel shows):
 
    ```csharp
-   using Alexander.Panels.Commands;
+   using BetterOS.Panels.Commands;
 
    public sealed class NotesCommands : PanelCommandApp {
        public override string Name => "notes";
@@ -120,7 +120,7 @@ send it to). The result is also in the log, with who asked (`exe`, `gui`, `termi
 6. **Check it** with `Tools\Check-PanelPackages.ps1` (below). Add checks to `Tests\` for what the commands do.
 7. **Write the package's `README.md`** (copy `Git\README.md`): what it is, its commands, what its panel shows.
 
-## Moving a panel over from `Alexander.Gui.Panels`
+## Moving a panel over from `BetterOS.Gui.Panels`
 
 Sixteen panels are still there (see the list below). Move them one at a time:
 
@@ -136,7 +136,7 @@ Sixteen panels are still there (see the list below). Move them one at a time:
 Know before you start:
 
 - **The shared helpers are in the old project.** `PanelKit`, `TableView`, `ScrollArea`, `PanelKeys` and the rest of
-  `Alexander.Gui.Panels\Shared` aren't visible to a package, which references only `Alexander.Gui.Abstractions`. A panel
+  `BetterOS.Gui.Panels\Shared` aren't visible to a package, which references only `BetterOS.Gui.Abstractions`. A panel
   that needs them waits for a decision on where they live.
 - **The Commands part has no host.** It can't call Core. Work that is a Core named call stays in the view
   (`Host.CallAsync`); that call is not in the action log yet.
@@ -150,7 +150,7 @@ Know before you start:
 .\Tools\Check-PanelPackages.ps1
 ```
 
-Run from `Alexander.GUI`. It copies the framework, the panel interface, Contracts and `Panels\` to `%TEMP%`, builds every
+Run from `BetterOS.GUI`. It copies the framework, the panel interface, Contracts and `Panels\` to `%TEMP%`, builds every
 package part and the tests at idle priority, runs the tests, and prints `N passed, M failed` (exit code 1 on any
 failure). It writes nothing in the real tree, so it is safe while the GUI runs. **Never `dotnet build` a package project
 yourself while the GUI is running**: the GUI rebuilds the same `obj\` on every save and the loser fails with CS2012.
@@ -161,7 +161,7 @@ yourself while the GUI is running**: the GUI rebuilds the same `obj\` on every s
 |---|---|---|---|
 | `Git` | `git` | `repo`, `show` (panel-only) | which repository the picked folder is in |
 
-Still in `Alexander.Gui.Panels` (not packages yet): `command` (command window), `database`, `editor` (Text editor),
+Still in `BetterOS.Gui.Panels` (not packages yet): `command` (command window), `database`, `editor` (Text editor),
 `files`, `folders` (Storage), `hardware.audio.playback`, `hardware.audio.recording`, `projects`, `relay`, `security`,
 `services`, `user`, `users`, `permissions`, `worker`, `workers`.
 
